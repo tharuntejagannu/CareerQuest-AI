@@ -49,5 +49,3 @@ Editing and deleting applications, drag and drop (a stage dropdown is used inste
 ## Run it locally
 *(Keep your existing Supabase setup, .env, seed, start and demo-account sections here unchanged. They're already clear.)*
 
-## Credits
-Built with [Sprint Zero](Sprint_Zero/README.md) by Yousuf Alvi (MIT). Reference pattern from Twenty.
