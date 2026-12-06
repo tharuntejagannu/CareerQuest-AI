@@ -1,124 +1,53 @@
-# CareerQuest
+# CareerQuest 🎯
+*Job hunting, organized like a quest.*
 
-A job-application tracker for students and freshers, laid out as a "quest board". You add each application you send out, with the company, the role and an optional job link, and move it across six stages as it progresses: Wishlist, Applied, Screening, Interview, Offer, Rejected. Your board is private to your account, and every change is saved.
+## The problem
+Students and freshers apply to dozens of jobs at once. Applications get lost in spreadsheets and inboxes, follow-ups are missed, and motivation drops. CareerQuest gives every application a place on one board, so you always know where each one stands.
 
-This repository is an MVP. It does one loop well (sign in, add an application, move it between stages, and find it where you left it next time) and deliberately leaves everything else out.
+## What it does (Sprint 0 MVP)
+- Sign up, log in and log out with real accounts.
+- Add a job application: company, role and an optional job link.
+- See it as a card on your **quest board**, with six stages: Wishlist → Applied → Screening → Interview → Offer → Rejected.
+- Move it between stages. Every change is saved and is still there next time you log in.
+- Your board is private. Each user sees only their own applications.
 
-## How it was built
+**Core loop:** add an application, move it through stages and find it where you left it.
 
-CareerQuest was generated with [Sprint Zero](Sprint_Zero/README.md), a Claude Code kit that turns a reference product and a few scoping answers into a spec set and a working app. The reference was [Twenty](https://twenty.com), an open-source CRM, used only for its pipeline-board pattern (records as cards in stage columns). No code was taken from Twenty.
+## How I built it
+1. **Chose the product.** I compared several ideas, including a skill-swap app, a flatmate organizer and a trip planner. I picked CareerQuest because it has the clearest first loop, it's useful to people like me right now, and it can grow over many sprints.
+2. **Picked a reference.** [Twenty](https://twenty.com), an open-source CRM, for its pipeline board pattern only. No code was taken from it.
+3. **Scoped it.** MVP level, one core loop and a long excludes list. Every cut is recorded in `docs/decisions.md`.
+4. **Chose Supabase over local SQLite** so the app has real hosted Postgres and real auth, and can become a real product later.
+5. **Reviewed the six specs** (scope, reference brief, PRD, decisions, user stories and API contract) before any code was written.
+6. **Ran the agent team.** Using the Sprint Zero kit, a tech lead briefed the build, backend and frontend engineers built in parallel against the API contract, and a QA engineer tested the live app in a real browser.
+7. **Verified it myself** by running the core loop by hand with the demo accounts.
 
-The full spec set lives in [Sprint_Zero/docs/](Sprint_Zero/docs/), and it is the best place to understand the product's intent:
+## Tools and stack
+| Part | Technology |
+|------|------------|
+| Frontend | React 18 + Vite |
+| Backend | Express (Node.js) |
+| Database | Supabase Postgres with row-level security |
+| Auth | Supabase Auth (email and password) |
+| Build process | Claude Code + Sprint Zero kit (4 sub-agents) |
+| Testing | Playwright browser QA and an API integration test suite |
 
-- [scope.md](Sprint_Zero/docs/scope.md): the build level, the core loop and everything excluded
-- [prd.md](Sprint_Zero/docs/prd.md): the problem, goals, users and acceptance criteria
-- [user-stories.md](Sprint_Zero/docs/user-stories.md): stories with testable acceptance criteria
-- [api-contract.md](Sprint_Zero/docs/api-contract.md): every endpoint, request and response
-- [decisions.md](Sprint_Zero/docs/decisions.md): what was cut from the reference, and why
-- [reference-brief.md](Sprint_Zero/docs/reference-brief.md): research notes on Twenty
+**How a request flows:** the browser signs in with Supabase and sends its token to the Express API. The API verifies it and only reads or writes that user's rows. Row-level security in Postgres enforces the same rule as a second line of defence.
 
-## Stack
+## Scope: what's intentionally left out
+Editing and deleting applications, drag and drop (a stage dropdown is used instead), notes, dates and salary, search and filters, stats, reminders, gamification, password reset, social login, mobile layouts and deployment. A working 80% beats a broken 100%.
 
-| Part | Technology | Location | Port |
-|------|------------|----------|------|
-| Frontend | React 18 + Vite, plain JavaScript | [Sprint_Zero/client/](Sprint_Zero/client/) | 5173 |
-| Backend | Express, plain JavaScript | [Sprint_Zero/server/](Sprint_Zero/server/) | 3001 |
-| Database | Supabase Postgres, with row-level security | created by `server/migrate.js` | hosted |
-| Auth | Supabase Auth (email and password) | browser SDK, tokens verified by the API | hosted |
+## Roadmap
+| Sprint | Adds |
+|--------|------|
+| 1 | Application details, notes, filters and stage prep checklists |
+| 2 | The game layer: XP, levels, streaks and badges |
+| 3 | Stats dashboard and follow-up reminders |
+| 4 | Resume vault and an AI mock interviewer |
+| Final | Polish, dark mode, deployment and a shareable "season recap" |
 
-The browser signs in with Supabase and sends its access token to the Express API, which verifies it and only ever reads or writes the signed-in user's rows. Row-level security in Postgres enforces the same rule as a second line of defence.
-
-## Running it locally
-
-You need Node.js 18 or newer and a free [Supabase](https://supabase.com) project.
-
-### 1. Set up Supabase
-
-1. Create a new Supabase project.
-2. Under **Authentication → Sign In / Providers → Email**, keep Email enabled and turn **Confirm email** off, then save. The app expects a new signup to be signed in straight away.
-
-### 2. Add your keys
-
-Copy `Sprint_Zero/.env.example` to `Sprint_Zero/.env` and fill in four values:
-
-| Key | Where to find it |
-|-----|------------------|
-| `SUPABASE_URL` | The project API URL, `https://<project-ref>.supabase.co`. Not the dashboard link. |
-| `SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys |
-| `SUPABASE_SECRET_KEY` | Project Settings → API Keys (server only, never share it) |
-| `DATABASE_URL` | Settings → Database → Connection string → URI, Session mode, port 5432 |
-
-Then copy `Sprint_Zero/client/.env.example` to `Sprint_Zero/client/.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the same URL and publishable key. Only these two browser-safe values go in the client file.
-
-Both `.env` files are gitignored.
-
-### 3. Create the database and demo data
-
-```bash
-cd Sprint_Zero/server
-npm install
-node seed.js
-```
-
-The seed creates the `applications` table and its security policies, then two demo accounts. It is safe to run again; it resets the demo data each time.
-
-### 4. Start the app
-
-In one terminal:
-
-```bash
-cd Sprint_Zero/server
-node index.js
-```
-
-In a second terminal:
-
-```bash
-cd Sprint_Zero/client
-npm install
-npm run dev
-```
-
-Open http://localhost:5173.
-
-### Demo accounts
-
-| Email | Password | What you'll see |
-|-------|----------|-----------------|
-| `kiran@demo.app` | `demo1234` | 15 applications at companies like Razorpay, Swiggy, Zoho and Atlassian, across all six stages |
-| `arjun@demo.app` | `demo1234` | 5 different applications, which shows that each user sees only their own board |
-
-You can also sign up with any email address to start from an empty board.
-
-## Testing
-
-The API has an integration test suite that runs against your Supabase project. With the backend running:
-
-```bash
-cd Sprint_Zero/server
-node tests/integration.test.js
-node seed.js   # the tests add records, so reset the demo data afterwards
-```
-
-It covers authentication (401 without a valid token), listing, creating and moving applications, input validation, and isolation between users. The browser flows (signup, login, logout, the core loop) were checked end to end with Playwright during the Sprint Zero QA phase.
-
-## What's intentionally not here
-
-To keep the MVP focused, the following are out of scope: editing or deleting applications, drag and drop (a stage dropdown is used instead), notes, dates and salary, search and filters, stats and dashboards, reminders, any gamification (XP, levels, badges), password reset and social sign-in, mobile layouts and deployment. [decisions.md](Sprint_Zero/docs/decisions.md) explains each cut and ranks what would be worth adding next.
-
-## Repository layout
-
-```
-CareerQuest-AI/
-└── Sprint_Zero/
-    ├── docs/       the CareerQuest spec set
-    ├── server/     Express API, migration, seed and tests
-    ├── client/     React + Vite frontend
-    ├── .claude/    Sprint Zero's commands and sub-agents
-    ├── presenter/  Sprint Zero's optional demo UI
-    └── examples/   Sprint Zero's own worked example (not part of CareerQuest)
-```
+## Run it locally
+*(Keep your existing Supabase setup, .env, seed, start and demo-account sections here unchanged. They're already clear.)*
 
 ## Credits
-
-Sprint Zero is by Yousuf Alvi and is MIT-licensed; see [Sprint_Zero/LICENSE](Sprint_Zero/LICENSE). Its own README is at [Sprint_Zero/README.md](Sprint_Zero/README.md).
+Built with [Sprint Zero](Sprint_Zero/README.md) by Yousuf Alvi (MIT). Reference pattern from Twenty.
